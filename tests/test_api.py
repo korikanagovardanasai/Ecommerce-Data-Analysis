@@ -18,6 +18,21 @@ client = TestClient(app)
 
 
 class TestHealthEndpoint:
+    def test_root_endpoint(self):
+        response = client.get("/")
+        assert response.status_code == 200
+        data = response.json()
+        assert data["status"] == "running"
+        assert data["docs"] == "/docs"
+        assert data["health"] == "/api/health"
+
+    def test_docs_endpoints(self):
+        assert client.get("/docs").status_code == 200
+        assert client.get("/redoc").status_code == 200
+        openapi = client.get("/openapi.json")
+        assert openapi.status_code == 200
+        assert "paths" in openapi.json()
+
     def test_health_check(self):
         response = client.get("/api/health")
         assert response.status_code == 200

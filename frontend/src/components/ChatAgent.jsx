@@ -84,7 +84,7 @@ const ChatAgent = () => {
       } else if (status === 504) {
         errorMsg = 'The AI assistant took too long to respond. Please try again.';
       } else if (!error.response) {
-        errorMsg = 'Could not reach the backend server. Make sure FastAPI is running on port 8000.';
+        errorMsg = 'Could not reach the backend API server. Please verify the API service is running.';
       }
       setMessages((prev) => [
         ...prev,

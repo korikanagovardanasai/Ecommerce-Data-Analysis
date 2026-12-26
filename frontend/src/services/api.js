@@ -1,7 +1,10 @@
 import axios from 'axios'
 import toast from 'react-hot-toast'
 
-const API_BASE_URL = '/api'
+const rawApiUrl = (import.meta.env.VITE_API_URL || '').trim().replace(/\/+$/, '')
+const API_BASE_URL = rawApiUrl
+  ? (rawApiUrl.endsWith('/api') ? rawApiUrl : `${rawApiUrl}/api`)
+  : '/api'
 
 const api = axios.create({
   baseURL: API_BASE_URL,
@@ -29,7 +32,7 @@ api.interceptors.response.use(
     } else if (status === 503) {
       toast.error(detail || 'Service temporarily unavailable.')
     } else if (status >= 500) {
-      toast.error(detail || 'Server error. Make sure the backend server is running on port 8000.')
+      toast.error(detail || 'Server error. Please try again later.')
     } else if (!error.response) {
       toast.error('Network error. Please check your connection.')
     }

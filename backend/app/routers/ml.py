@@ -1,7 +1,7 @@
 import logging
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
-from sqlalchemy import text
+from sqlalchemy import inspect, text
 from app.dependencies import get_db
 
 logger = logging.getLogger(__name__)
@@ -10,12 +10,10 @@ router = APIRouter()
 @router.get("/ml/model-performance")
 def get_model_performance(db: Session = Depends(get_db)):
     try:
-        result = db.execute(
-            text("SELECT name FROM sqlite_master WHERE type='table' AND name='model_metadata'")
-        ).fetchone()
+        has_table = inspect(db.get_bind()).has_table("model_metadata")
 
         metadata = []
-        if result:
+        if has_table:
             rows = db.execute(
                 text("SELECT * FROM model_metadata ORDER BY trained_at DESC")
             ).fetchall()

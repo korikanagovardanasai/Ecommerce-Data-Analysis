@@ -15,6 +15,7 @@ settings = get_settings()
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
+    import app.models  # noqa: F401 - ensure all ORM tables are registered before create_all
     init_db()
     yield
 
@@ -24,6 +25,7 @@ app = FastAPI(
     version="1.0.0",
     docs_url="/docs",
     redoc_url="/redoc",
+    openapi_url="/openapi.json",
     lifespan=lifespan,
 )
 
@@ -34,6 +36,7 @@ app.add_middleware(GZipMiddleware, minimum_size=1000)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=settings.cors_origins_list,
+    allow_origin_regex=settings.CORS_ORIGIN_REGEX or None,
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -44,6 +47,19 @@ app.add_middleware(
 async def general_exception_handler(request: Request, exc: Exception):
     logger.exception("Unhandled error on %s %s", request.method, request.url.path)
     return JSONResponse(status_code=500, content={"detail": f"Internal server error: {str(exc)}"})
+
+# Root endpoint for quick deployment verification
+@app.get("/", tags=["Health"])
+def root():
+    return {
+        "name": "E-Commerce AI Platform",
+        "status": "running",
+        "version": "1.0.0",
+        "docs": "/docs",
+        "redoc": "/redoc",
+        "openapi": "/openapi.json",
+        "health": "/api/health",
+    }
 
 # Register routers
 app.include_router(health.router, prefix="/api", tags=["Health"])

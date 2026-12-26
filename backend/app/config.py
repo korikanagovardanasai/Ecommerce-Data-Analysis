@@ -9,6 +9,7 @@ BACKEND_DIR = Path(__file__).resolve().parent.parent
 class Settings(BaseSettings):
     DATABASE_URL: str = f"sqlite:///{BASE_DIR}/ecommerce_ai.db"
     CORS_ORIGINS: str = "http://localhost:5173,http://127.0.0.1:5173,http://localhost:3000,http://127.0.0.1:3000"
+    CORS_ORIGIN_REGEX: Optional[str] = None
     ML_MODELS_PATH: str = "../models"
     DATA_PATH: str = "../data"
     GENAI_API_KEY: Optional[str] = None
@@ -22,9 +23,18 @@ class Settings(BaseSettings):
         extra="ignore",
     )
 
+    def model_post_init(self, __context) -> None:
+        # Render and some PaaS providers supply postgres:// which SQLAlchemy 2.0 rejects
+        if self.DATABASE_URL.startswith("postgres://"):
+            self.DATABASE_URL = self.DATABASE_URL.replace("postgres://", "postgresql://", 1)
+
     @property
     def cors_origins_list(self) -> list[str]:
-        return [origin.strip() for origin in self.CORS_ORIGINS.split(",")]
+        return [
+            origin.strip().rstrip("/")
+            for origin in self.CORS_ORIGINS.split(",")
+            if origin.strip()
+        ]
 
     @property
     def is_sqlite(self) -> bool:
