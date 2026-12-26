@@ -1,0 +1,45 @@
+from functools import lru_cache
+from typing import Optional
+from pydantic_settings import BaseSettings, SettingsConfigDict
+from pathlib import Path
+
+BASE_DIR = Path(__file__).resolve().parent.parent.parent
+BACKEND_DIR = Path(__file__).resolve().parent.parent
+
+class Settings(BaseSettings):
+    DATABASE_URL: str = f"sqlite:///{BASE_DIR}/ecommerce_ai.db"
+    CORS_ORIGINS: str = "http://localhost:5173,http://127.0.0.1:5173,http://localhost:3000,http://127.0.0.1:3000"
+    ML_MODELS_PATH: str = "../models"
+    DATA_PATH: str = "../data"
+    GENAI_API_KEY: Optional[str] = None
+    GENAI_MODEL: str = "gemini-2.5-flash"
+    HOST: str = "0.0.0.0"
+    PORT: int = 8000
+
+    model_config = SettingsConfigDict(
+        env_file=str(BACKEND_DIR / ".env"),
+        env_file_encoding="utf-8",
+        extra="ignore",
+    )
+
+    @property
+    def cors_origins_list(self) -> list[str]:
+        return [origin.strip() for origin in self.CORS_ORIGINS.split(",")]
+
+    @property
+    def is_sqlite(self) -> bool:
+        return self.DATABASE_URL.startswith("sqlite")
+
+    @property
+    def resolved_models_path(self) -> Path:
+        p = Path(self.ML_MODELS_PATH)
+        return p if p.is_absolute() else (BACKEND_DIR / p).resolve()
+
+    @property
+    def resolved_data_path(self) -> Path:
+        p = Path(self.DATA_PATH)
+        return p if p.is_absolute() else (BACKEND_DIR / p).resolve()
+
+@lru_cache()
+def get_settings():
+    return Settings()

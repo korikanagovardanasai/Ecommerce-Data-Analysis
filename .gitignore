@@ -1,0 +1,60 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+dist/
+*.egg-info/
+*.egg
+venv/
+env/
+.venv/
+
+# Environment
+.env
+*.env.local
+
+# Data
+data/raw/*.csv
+data/raw/*.xlsx
+data/processed/*.csv
+data/features/*.csv
+*.db
+*.sqlite3
+ecommerce_ai.db
+*.db-shm
+*.db-wal
+*.sqlite3-shm
+*.sqlite3-wal
+
+# Models
+models/**/*.pkl
+models/**/*.joblib
+
+# Node
+node_modules/
+frontend/node_modules/
+frontend/dist/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+.DS_Store
+Thumbs.db
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Test
+.pytest_cache/
+htmlcov/
+.coverage
+
+# Misc
+*.log
+tmp/
+test_write.tmp

@@ -1,0 +1,6 @@
+Evaluation Summary (RandomForest)
+Accuracy: 0.9990
+Precision: 1.0000
+Recall: 0.9661
+F1 Score: 0.9827
+ROC-AUC: 1.0000
