@@ -89,9 +89,10 @@ class CustomerRepository:
         return self.db.query(Order).filter(Order.customer_id == customer_id).order_by(Order.order_purchase_timestamp.desc()).all()
 
     def get_category_preferences(self, customer_unique_id: str) -> List[Dict[str, Any]]:
+        name_expr = func.coalesce(ProductCategory.category_name_english, Product.product_category_name, 'Other')
         rows = (
             self.db.query(
-                func.coalesce(ProductCategory.category_name_english, Product.product_category_name, 'Other').label('name'),
+                name_expr.label('name'),
                 func.sum(OrderItem.price).label('value'),
             )
             .select_from(Customer)
@@ -100,7 +101,7 @@ class CustomerRepository:
             .join(Product, OrderItem.product_id == Product.product_id)
             .outerjoin(ProductCategory, Product.product_category_name == ProductCategory.category_name)
             .filter(Customer.customer_unique_id == customer_unique_id)
-            .group_by('name')
+            .group_by(name_expr)
             .order_by(func.sum(OrderItem.price).desc())
             .limit(8)
             .all()

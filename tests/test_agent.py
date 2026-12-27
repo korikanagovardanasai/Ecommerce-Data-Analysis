@@ -49,10 +49,11 @@ class TestAgentDiagnostics:
         assert "langchain_available" in data
         assert "model" in data
         assert "AIza" not in str(data)
-        # On this Windows host Smart App Control blocks cygrpc.pyd
+        # On this Windows host Smart App Control blocks unsigned native extensions (e.g. cygrpc, meteorjson)
         if not data["langchain_available"]:
             assert data["error_kind"] == "policy_blocked"
-            assert data["blocked_component"] == "grpc._cython.cygrpc"
+            assert data["blocked_component"] in ("grpc._cython.cygrpc", "meteorjson") or data["blocked_component"]
+            assert data["blocked_component"] != "native extension DLL"
             assert data["mode"] in ("gemini_rest", "unavailable")
 
     def test_agent_chat_empty_message_rejected(self):

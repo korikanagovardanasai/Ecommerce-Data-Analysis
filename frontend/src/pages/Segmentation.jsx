@@ -76,7 +76,7 @@ const Segmentation = () => {
             <BarChart data={segments}>
               <CartesianGrid strokeDasharray="3 3" vertical={false} />
               <XAxis dataKey="label" />
-              <YAxis tickFormatter={(val) => `$${val}`} />
+              <YAxis tickFormatter={(val) => `R$ ${val}`} />
               <Tooltip formatter={(value) => formatCurrency(value)} />
               <Bar dataKey="avg_monetary" fill="#10b981" radius={[4, 4, 0, 0]} name="Avg Monetary Value" />
             </BarChart>

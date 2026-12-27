@@ -1,4 +1,5 @@
 import logging
+import re
 from threading import Lock
 from typing import Any, Dict, List, Optional
 
@@ -120,13 +121,19 @@ def _classify_import_error(exc: BaseException) -> tuple[str, Optional[str], str]
         )
     )
     if is_policy_block:
-        component = "grpc._cython.cygrpc" if "cygrpc" in lower else "native extension DLL"
+        match = re.search(r"importing\s+([A-Za-z0-9_.-]+)", msg)
+        if "cygrpc" in lower:
+            component = "grpc._cython.cygrpc"
+        elif match:
+            component = match.group(1)
+        else:
+            component = "native extension DLL"
         return (
             "policy_blocked",
             component,
             (
                 f"Windows Application Control policy blocked the native extension '{component}' "
-                f"required by grpcio/langchain-google-genai ({msg}). "
+                f"required by the AI package stack ({msg}). "
                 "The Python packages are installed, not missing. "
                 "To restore the native LangChain gRPC path safely, use an administrator-approved option: "
                 "upgrade to a REST-only Google GenAI integration (langchain-google-genai>=4.0.0 with google-genai), "

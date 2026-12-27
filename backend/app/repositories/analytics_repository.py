@@ -44,23 +44,28 @@ class AnalyticsRepository:
 
     def get_monthly_revenue(self) -> List[Dict]:
         # Group by year-month from order_purchase_timestamp
+        period_expr = func.substr(Order.order_purchase_timestamp, 1, 7)
         results = self.db.query(
-            func.substr(Order.order_purchase_timestamp, 1, 7).label('period'),
+            period_expr.label('period'),
             func.sum(OrderItem.price + OrderItem.freight_value).label('value')
         ).join(
             OrderItem, Order.order_id == OrderItem.order_id
         ).filter(
-            Order.order_status == 'delivered'
-        ).group_by('period').order_by('period').all()
-        
-        return [{"period": r.period, "value": round(float(r.value), 2)} for r in results]
+            Order.order_status == 'delivered',
+            Order.order_purchase_timestamp.isnot(None),
+        ).group_by(period_expr).order_by(period_expr).all()
+
+        return [{"period": r.period, "value": round(float(r.value or 0), 2)} for r in results]
 
     def get_monthly_orders(self) -> List[Dict]:
+        period_expr = func.substr(Order.order_purchase_timestamp, 1, 7)
         results = self.db.query(
-            func.substr(Order.order_purchase_timestamp, 1, 7).label('period'),
+            period_expr.label('period'),
             func.count(distinct(Order.order_id)).label('value')
-        ).group_by('period').order_by('period').all()
-        
+        ).filter(
+            Order.order_purchase_timestamp.isnot(None),
+        ).group_by(period_expr).order_by(period_expr).all()
+
         return [{"period": r.period, "value": r.value} for r in results]
 
     def get_order_status_distribution(self) -> List[Dict]:
