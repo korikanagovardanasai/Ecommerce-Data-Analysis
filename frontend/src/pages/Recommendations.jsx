@@ -157,7 +157,7 @@ const Recommendations = () => {
               ))}
             </div>
           ) : (
-            <EmptyState message="No recommendations found for this customer." />
+            <EmptyState message="No recommendations found for this customer yet. Run scripts/build_recommendations.py to generate personalized recommendations." />
           )}
         </div>
       )}

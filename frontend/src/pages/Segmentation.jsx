@@ -6,8 +6,8 @@ import {
 import { segmentsAPI } from '../services/api.js';
 import { useApi } from '../hooks/useApi.js';
 import { formatCurrency, formatNumber } from '../utils/formatters.js';
-import { 
-  PageHeader, StatCard, ChartCard, LoadingSkeleton, ErrorState, DataTable 
+import {
+  PageHeader, StatCard, ChartCard, LoadingSkeleton, ErrorState, EmptyState, DataTable
 } from '../components';
 
 const CHART_COLORS = ['#3b82f6', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6'];
@@ -26,6 +26,14 @@ const Segmentation = () => {
 
   if (loading) return <LoadingSkeleton />;
   if (error) return <ErrorState message={typeof error === 'string' ? error : error.message} onRetry={execute} />;
+  if (!segments.length) {
+    return (
+      <div className="space-y-6">
+        <PageHeader title="Customer Segmentation" subtitle="Insights from K-Means clustering model" />
+        <EmptyState message="No customer segments found in the database yet. Run scripts/preprocess.py and scripts/train_segmentation.py to populate customer_segments." />
+      </div>
+    );
+  }
 
   const totalCustomers = segments.reduce((sum, s) => sum + (s.customer_count || 0), 0);
   

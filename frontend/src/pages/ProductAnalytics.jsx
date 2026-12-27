@@ -34,14 +34,16 @@ const ProductAnalytics = () => {
           {categoriesLoading ? (
             <div className="h-80 flex items-center justify-center text-gray-500">Loading data...</div>
           ) : categoriesError ? (
-            <div className="h-80 flex items-center justify-center text-red-500">Failed to load category data</div>
+            <div className="h-80 flex items-center justify-center text-red-500">Failed to load category data: {String(categoriesError)}</div>
+          ) : !(categories?.top10?.length) ? (
+            <div className="h-80 flex items-center justify-center text-gray-500">No category revenue data available yet.</div>
           ) : (
             <div className="h-96">
               <ResponsiveContainer width="100%" height="100%">
-                <BarChart data={categories?.top10 || []} layout="vertical" margin={{ top: 5, right: 30, left: 100, bottom: 5 }}>
+                <BarChart data={categories.top10} layout="vertical" margin={{ top: 5, right: 30, left: 100, bottom: 5 }}>
                   <CartesianGrid strokeDasharray="3 3" horizontal={false} />
-                  <XAxis type="number" tickFormatter={(value) => `$${value/1000}k`} />
-                  <YAxis dataKey="category" type="category" tick={{ fontSize: 12 }} width={100} />
+                  <XAxis type="number" tickFormatter={(value) => `R$ ${(value/1000).toFixed(0)}k`} />
+                  <YAxis dataKey="category" type="category" tick={{ fontSize: 12 }} width={120} />
                   <Tooltip content={<CustomTooltip />} />
                   <Bar dataKey="revenue" fill="#3b82f6" radius={[0, 4, 4, 0]} />
                 </BarChart>
@@ -57,11 +59,13 @@ const ProductAnalytics = () => {
             {productsLoading ? (
               <div className="h-80 flex items-center justify-center text-gray-500">Loading data...</div>
             ) : productsError ? (
-              <div className="h-80 flex items-center justify-center text-red-500">Failed to load product data</div>
+              <div className="h-80 flex items-center justify-center text-red-500">Failed to load product data: {String(productsError)}</div>
+            ) : !(products?.top10?.length) ? (
+              <div className="h-80 flex items-center justify-center text-gray-500">No product revenue data available yet.</div>
             ) : (
               <div className="h-80">
                 <ResponsiveContainer width="100%" height="100%">
-                  <BarChart data={products?.top10 || []} margin={{ top: 5, right: 30, left: 20, bottom: 25 }}>
+                  <BarChart data={products.top10} margin={{ top: 5, right: 30, left: 20, bottom: 25 }}>
                     <CartesianGrid strokeDasharray="3 3" vertical={false} />
                     <XAxis 
                       dataKey="product_id" 
@@ -70,7 +74,7 @@ const ProductAnalytics = () => {
                       angle={-45} 
                       textAnchor="end" 
                     />
-                    <YAxis tickFormatter={(value) => `$${value/1000}k`} />
+                    <YAxis tickFormatter={(value) => `R$ ${(value/1000).toFixed(0)}k`} />
                     <Tooltip content={<CustomTooltip />} />
                     <Bar dataKey="revenue" fill="#10b981" radius={[4, 4, 0, 0]} />
                   </BarChart>
@@ -85,11 +89,13 @@ const ProductAnalytics = () => {
             {categoriesLoading ? (
               <div className="h-80 flex items-center justify-center text-gray-500">Loading data...</div>
             ) : categoriesError ? (
-              <div className="h-80 flex items-center justify-center text-red-500">Failed to load category data</div>
+              <div className="h-80 flex items-center justify-center text-red-500">Failed to load category data: {String(categoriesError)}</div>
+            ) : !(categories?.bottom10?.length) ? (
+              <div className="h-80 flex items-center justify-center text-gray-500">No category revenue data available yet.</div>
             ) : (
               <div className="h-80">
                 <ResponsiveContainer width="100%" height="100%">
-                  <BarChart data={categories?.bottom10 || []} margin={{ top: 5, right: 30, left: 20, bottom: 45 }}>
+                  <BarChart data={categories.bottom10} margin={{ top: 5, right: 30, left: 20, bottom: 45 }}>
                     <CartesianGrid strokeDasharray="3 3" vertical={false} />
                     <XAxis 
                       dataKey="category" 
@@ -97,7 +103,7 @@ const ProductAnalytics = () => {
                       angle={-45} 
                       textAnchor="end" 
                     />
-                    <YAxis tickFormatter={(value) => `$${value}`} />
+                    <YAxis tickFormatter={(value) => `R$ ${value}`} />
                     <Tooltip content={<CustomTooltip />} />
                     <Bar dataKey="revenue" fill="#ef4444" radius={[4, 4, 0, 0]} />
                   </BarChart>

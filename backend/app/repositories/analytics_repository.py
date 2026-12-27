@@ -72,17 +72,26 @@ class AnalyticsRepository:
         return [{"status": r.order_status, "count": r.count} for r in results]
 
     def get_categories_summary(self, limit: int = 10) -> Dict[str, List[Dict]]:
-        """Fetch top and bottom categories in a single SQL query instead of scanning twice."""
+        """Fetch top and bottom categories in a single PostgreSQL- and SQLite-compatible query."""
+        category_expr = func.coalesce(
+            ProductCategory.category_name_english,
+            Product.product_category_name,
+            'Unknown',
+        )
+        # Aggregate has_category so PostgreSQL strict GROUP BY is satisfied identically to SQLite
+        has_category_expr = func.max(
+            case((Product.product_category_name.isnot(None), 1), else_=0)
+        )
         rows = self.db.query(
-            func.coalesce(ProductCategory.category_name_english, Product.product_category_name, 'Unknown').label('category'),
+            category_expr.label('category'),
             func.sum(OrderItem.price).label('revenue'),
             func.count(OrderItem.order_item_id).label('quantity'),
-            Product.product_category_name.isnot(None).label('has_category'),
+            has_category_expr.label('has_category'),
         ).select_from(Product).join(
             OrderItem, Product.product_id == OrderItem.product_id
         ).outerjoin(
             ProductCategory, Product.product_category_name == ProductCategory.category_name
-        ).group_by('category').all()
+        ).group_by(category_expr).all()
 
         top_sorted = sorted(rows, key=lambda r: float(r.revenue or 0), reverse=True)[:limit]
         bottom_sorted = sorted(
