@@ -4,14 +4,14 @@ import { PieChart, Pie, Cell, Tooltip, Legend, ResponsiveContainer } from 'recha
 import { ArrowLeft } from 'lucide-react';
 import { customersAPI } from '../services/api.js';
 import { useApi } from '../hooks/useApi.js';
+import { useChartTheme } from '../themes/ThemeContext.jsx';
 import { formatCurrency, formatNumber } from '../utils/formatters.js';
 import { 
   PageHeader, ChartCard, LoadingSkeleton, ErrorState, Badge, DataTable 
 } from '../components';
 
-const CHART_COLORS = ['#3b82f6', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6'];
-
 const CustomerDetail = () => {
+  const chartTheme = useChartTheme();
   const { customerId } = useParams();
   const navigate = useNavigate();
   const [data, setData] = useState({
@@ -215,10 +215,10 @@ const CustomerDetail = () => {
               <PieChart>
                 <Pie data={categoryPreferences} dataKey="value" nameKey="name" cx="50%" cy="50%" outerRadius={100} label>
                   {categoryPreferences.map((entry, index) => (
-                    <Cell key={`cell-${index}`} fill={CHART_COLORS[index % CHART_COLORS.length]} />
+                    <Cell key={`cell-${index}`} fill={chartTheme.colors[index % chartTheme.colors.length]} />
                   ))}
                 </Pie>
-                <Tooltip formatter={(val) => formatCurrency(val)} />
+                <Tooltip contentStyle={chartTheme.tooltipStyle} formatter={(val) => formatCurrency(val)} />
                 <Legend />
               </PieChart>
             </ResponsiveContainer>

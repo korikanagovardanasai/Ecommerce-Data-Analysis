@@ -2,9 +2,11 @@ import React, { useEffect, useMemo } from 'react';
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Cell } from 'recharts';
 import { analyticsAPI } from '../services/api';
 import useApi from '../hooks/useApi';
+import { useChartTheme } from '../themes/ThemeContext';
 import { formatNumber } from '../utils/formatters';
 
 const Reviews = () => {
+  const chartTheme = useChartTheme();
   const { data: rawData, loading, error } = useApi(analyticsAPI.getReviews);
 
   // Backend returns a flat array: [{ score, count }, ...]
@@ -76,13 +78,13 @@ const Reviews = () => {
             <div className="h-96">
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={distribution} margin={{ top: 20, right: 30, left: 20, bottom: 5 }}>
-                  <CartesianGrid strokeDasharray="3 3" vertical={false} />
-                  <XAxis dataKey="score" tickFormatter={(val) => `${val} Stars`} />
-                  <YAxis />
-                  <Tooltip formatter={(value) => [formatNumber(value), 'Reviews']} />
+                  <CartesianGrid strokeDasharray="3 3" vertical={false} stroke={chartTheme.grid} />
+                  <XAxis dataKey="score" tick={{ fill: chartTheme.axis }} tickFormatter={(val) => `${val} Stars`} />
+                  <YAxis tick={{ fill: chartTheme.axis }} />
+                  <Tooltip contentStyle={chartTheme.tooltipStyle} formatter={(value) => [formatNumber(value), 'Reviews']} />
                   <Bar dataKey="count" radius={[4, 4, 0, 0]}>
                     {distribution.map((entry, index) => (
-                      <Cell key={`cell-${index}`} fill={scoreColors[entry.score] || '#cbd5e1'} />
+                      <Cell key={`cell-${index}`} fill={chartTheme.colors[index % chartTheme.colors.length]} />
                     ))}
                   </Bar>
                 </BarChart>

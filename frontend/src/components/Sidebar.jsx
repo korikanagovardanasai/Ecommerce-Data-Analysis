@@ -39,24 +39,45 @@ export default function Sidebar({ open, collapsed, onClose, onToggleCollapse }) 
         { name: 'Settings', to: '/settings', icon: Settings },
       ]
     }
-  ];
+  ]
 
   const sidebarClasses = `
-    fixed inset-y-0 left-0 z-50 flex flex-col bg-white border-r border-gray-200
-    transition-all duration-300 transform lg:translate-x-0
+    theme-sidebar fixed inset-y-0 left-0 z-50 flex flex-col
+    transform lg:translate-x-0
     ${open ? 'translate-x-0' : '-translate-x-full'}
     ${collapsed ? 'w-20' : 'w-72'}
-  `;
+  `
 
   return (
     <aside className={sidebarClasses}>
       {/* Header */}
-      <div className="flex items-center justify-between h-16 px-4 border-b border-gray-200">
-        <div className="flex items-center gap-2 overflow-hidden">
-          <Sparkles className="w-8 h-8 text-primary-600 shrink-0" />
-          {!collapsed && <span className="text-xl font-bold text-gray-900 truncate">AI Platform</span>}
+      <div
+        className="flex items-center justify-between h-16 px-4 shrink-0"
+        style={{ borderBottom: '1px solid var(--border-color)' }}
+      >
+        <div className="flex items-center gap-2.5 overflow-hidden">
+          <div
+            className="w-9 h-9 rounded-xl flex items-center justify-center shrink-0"
+            style={{
+              background: 'linear-gradient(135deg, var(--accent-primary), var(--accent-secondary))',
+              color: 'var(--text-on-accent)',
+              boxShadow: '0 6px 18px -6px var(--accent-glow)',
+            }}
+          >
+            <Sparkles className="w-5 h-5" />
+          </div>
+          {!collapsed && (
+            <span className="text-lg font-bold truncate" style={{ color: 'var(--text-primary)' }}>
+              AI Platform
+            </span>
+          )}
         </div>
-        <button onClick={onClose} className="p-2 -mr-2 text-gray-500 lg:hidden hover:text-gray-900">
+        <button
+          onClick={onClose}
+          aria-label="Close sidebar"
+          className="p-2 -mr-2 lg:hidden rounded-lg"
+          style={{ color: 'var(--text-secondary)' }}
+        >
           <X className="w-5 h-5" />
         </button>
       </div>
@@ -67,7 +88,10 @@ export default function Sidebar({ open, collapsed, onClose, onToggleCollapse }) 
           {navigation.map((group) => (
             <div key={group.section}>
               {!collapsed && (
-                <h3 className="px-3 text-xs font-semibold text-gray-500 uppercase tracking-wider mb-2">
+                <h3
+                  className="px-3 text-[11px] font-semibold uppercase tracking-wider mb-2"
+                  style={{ color: 'var(--text-muted)' }}
+                >
                   {group.section}
                 </h3>
               )}
@@ -76,12 +100,10 @@ export default function Sidebar({ open, collapsed, onClose, onToggleCollapse }) 
                   <NavLink
                     key={item.to}
                     to={item.to}
+                    onClick={onClose}
                     className={({ isActive }) => `
-                      flex items-center gap-3 px-3 py-2 rounded-lg transition-colors group relative
-                      ${isActive
-                        ? 'bg-primary-50 text-primary-700'
-                        : 'text-gray-700 hover:bg-gray-100 hover:text-gray-900'
-                      }
+                      sidebar-link relative
+                      ${isActive ? 'sidebar-link-active' : 'sidebar-link-inactive'}
                       ${collapsed ? 'justify-center' : ''}
                     `}
                     title={collapsed ? item.name : undefined}
@@ -97,14 +119,15 @@ export default function Sidebar({ open, collapsed, onClose, onToggleCollapse }) 
       </div>
 
       {/* Footer / Toggle */}
-      <div className="p-4 border-t border-gray-200 hidden lg:block">
+      <div className="p-4 hidden lg:block" style={{ borderTop: '1px solid var(--border-color)' }}>
         <button
           onClick={onToggleCollapse}
-          className="flex items-center justify-center w-full p-2 text-gray-500 rounded-lg hover:bg-gray-100 hover:text-gray-900 transition-colors"
+          aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+          className="theme-btn-secondary flex items-center justify-center w-full p-2"
         >
           {collapsed ? <ChevronRight className="w-5 h-5" /> : <ChevronLeft className="w-5 h-5" />}
         </button>
       </div>
     </aside>
-  );
+  )
 }

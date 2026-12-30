@@ -6,16 +6,17 @@ import {
 import { DollarSign, ShoppingCart, Users, TrendingUp, Repeat, Star, AlertTriangle } from 'lucide-react';
 import { analyticsAPI, segmentsAPI } from '../services/api.js';
 import { useApi } from '../hooks/useApi.js';
+import { useChartTheme } from '../themes/ThemeContext.jsx';
 import { formatCurrency, formatNumber, formatPercent } from '../utils/formatters.js';
 import {
   PageHeader, StatCard, ChartCard, LoadingSkeleton, ErrorState, EmptyState
 } from '../components';
 
-const CHART_COLORS = ['#3b82f6', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6', '#ec4899', '#6366f1', '#14b8a6'];
-
 const unwrap = (settled) => (settled.status === 'fulfilled' ? (settled.value?.data || settled.value) : null);
 
 const Dashboard = () => {
+  const chartTheme = useChartTheme();
+  const chartColors = chartTheme.colors;
   const [data, setData] = useState({
     overview: null,
     revenue: [],
@@ -107,15 +108,15 @@ const Dashboard = () => {
               <AreaChart data={data.revenue}>
                 <defs>
                   <linearGradient id="colorRevenue" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="#3b82f6" stopOpacity={0.3} />
-                    <stop offset="95%" stopColor="#3b82f6" stopOpacity={0} />
+                    <stop offset="5%" stopColor={chartColors[0]} stopOpacity={0.38} />
+                    <stop offset="95%" stopColor={chartColors[0]} stopOpacity={0} />
                   </linearGradient>
                 </defs>
-                <CartesianGrid strokeDasharray="3 3" vertical={false} />
-                <XAxis dataKey="date" />
-                <YAxis tickFormatter={(val) => `R$ ${val >= 1000 ? `${(val / 1000).toFixed(0)}k` : val}`} />
-                <Tooltip formatter={(value) => formatCurrency(value)} />
-                <Area type="monotone" dataKey="value" stroke="#3b82f6" fill="url(#colorRevenue)" />
+                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke={chartTheme.grid} />
+                <XAxis dataKey="date" tick={{ fill: chartTheme.axis }} />
+                <YAxis tick={{ fill: chartTheme.axis }} tickFormatter={(val) => `R$ ${val >= 1000 ? `${(val / 1000).toFixed(0)}k` : val}`} />
+                <Tooltip contentStyle={chartTheme.tooltipStyle} formatter={(value) => formatCurrency(value)} />
+                <Area type="monotone" dataKey="value" stroke={chartColors[0]} strokeWidth={2} fill="url(#colorRevenue)" />
               </AreaChart>
             </ResponsiveContainer>
           ) : (
@@ -127,11 +128,11 @@ const Dashboard = () => {
           {data.orders.length > 0 ? (
             <ResponsiveContainer width="100%" height={300}>
               <BarChart data={data.orders}>
-                <CartesianGrid strokeDasharray="3 3" vertical={false} />
-                <XAxis dataKey="date" />
-                <YAxis />
-                <Tooltip />
-                <Bar dataKey="value" fill="#10b981" radius={[4, 4, 0, 0]} />
+                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke={chartTheme.grid} />
+                <XAxis dataKey="date" tick={{ fill: chartTheme.axis }} />
+                <YAxis tick={{ fill: chartTheme.axis }} />
+                <Tooltip contentStyle={chartTheme.tooltipStyle} />
+                <Bar dataKey="value" fill={chartColors[1]} radius={[4, 4, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
           ) : (
@@ -145,10 +146,10 @@ const Dashboard = () => {
               <PieChart>
                 <Pie data={data.segments} dataKey="customer_count" nameKey="label" cx="50%" cy="50%" outerRadius={100} label>
                   {data.segments.map((entry, index) => (
-                    <Cell key={`cell-${index}`} fill={CHART_COLORS[index % CHART_COLORS.length]} />
+                    <Cell key={`cell-${index}`} fill={chartColors[index % chartColors.length]} />
                   ))}
                 </Pie>
-                <Tooltip />
+                <Tooltip contentStyle={chartTheme.tooltipStyle} />
                 <Legend />
               </PieChart>
             </ResponsiveContainer>
@@ -161,11 +162,11 @@ const Dashboard = () => {
           {data.categories.length > 0 ? (
             <ResponsiveContainer width="100%" height={300}>
               <BarChart data={data.categories} layout="vertical">
-                <CartesianGrid strokeDasharray="3 3" horizontal={false} />
-                <XAxis type="number" />
-                <YAxis dataKey="category" type="category" width={120} />
-                <Tooltip formatter={(value) => formatCurrency(value)} />
-                <Bar dataKey="value" fill="#8b5cf6" radius={[0, 4, 4, 0]} />
+                <CartesianGrid strokeDasharray="3 3" horizontal={false} stroke={chartTheme.grid} />
+                <XAxis type="number" tick={{ fill: chartTheme.axis }} />
+                <YAxis dataKey="category" type="category" width={120} tick={{ fill: chartTheme.axis }} />
+                <Tooltip contentStyle={chartTheme.tooltipStyle} formatter={(value) => formatCurrency(value)} />
+                <Bar dataKey="value" fill={chartColors[2]} radius={[0, 4, 4, 0]} />
               </BarChart>
             </ResponsiveContainer>
           ) : (
@@ -179,10 +180,10 @@ const Dashboard = () => {
               <PieChart>
                 <Pie data={data.payments} dataKey="value" nameKey="method" cx="50%" cy="50%" innerRadius={60} outerRadius={100} label>
                   {data.payments.map((entry, index) => (
-                    <Cell key={`cell-${index}`} fill={CHART_COLORS[index % CHART_COLORS.length]} />
+                    <Cell key={`cell-${index}`} fill={chartColors[index % chartColors.length]} />
                   ))}
                 </Pie>
-                <Tooltip />
+                <Tooltip contentStyle={chartTheme.tooltipStyle} />
                 <Legend />
               </PieChart>
             </ResponsiveContainer>
@@ -195,11 +196,11 @@ const Dashboard = () => {
           {data.reviews.length > 0 ? (
             <ResponsiveContainer width="100%" height={300}>
               <BarChart data={data.reviews}>
-                <CartesianGrid strokeDasharray="3 3" vertical={false} />
-                <XAxis dataKey="score" />
-                <YAxis />
-                <Tooltip />
-                <Bar dataKey="count" fill="#f59e0b" radius={[4, 4, 0, 0]} />
+                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke={chartTheme.grid} />
+                <XAxis dataKey="score" tick={{ fill: chartTheme.axis }} />
+                <YAxis tick={{ fill: chartTheme.axis }} />
+                <Tooltip contentStyle={chartTheme.tooltipStyle} />
+                <Bar dataKey="count" fill={chartColors[3]} radius={[4, 4, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
           ) : (

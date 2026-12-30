@@ -2,9 +2,11 @@ import React, { useEffect } from 'react';
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
 import { analyticsAPI } from '../services/api';
 import useApi from '../hooks/useApi';
+import { useChartTheme } from '../themes/ThemeContext';
 import { formatCurrency } from '../utils/formatters';
 
 const ProductAnalytics = () => {
+  const chartTheme = useChartTheme();
   const { data: categories, loading: categoriesLoading, error: categoriesError } = useApi(analyticsAPI.getCategories);
   const { data: products, loading: productsLoading, error: productsError } = useApi(analyticsAPI.getProducts);
 
@@ -41,11 +43,11 @@ const ProductAnalytics = () => {
             <div className="h-96">
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={categories.top10} layout="vertical" margin={{ top: 5, right: 30, left: 100, bottom: 5 }}>
-                  <CartesianGrid strokeDasharray="3 3" horizontal={false} />
-                  <XAxis type="number" tickFormatter={(value) => `R$ ${(value/1000).toFixed(0)}k`} />
-                  <YAxis dataKey="category" type="category" tick={{ fontSize: 12 }} width={120} />
+                  <CartesianGrid strokeDasharray="3 3" horizontal={false} stroke={chartTheme.grid} />
+                  <XAxis type="number" tick={{ fill: chartTheme.axis }} tickFormatter={(value) => `R$ ${(value/1000).toFixed(0)}k`} />
+                  <YAxis dataKey="category" type="category" tick={{ fontSize: 12, fill: chartTheme.axis }} width={120} />
                   <Tooltip content={<CustomTooltip />} />
-                  <Bar dataKey="revenue" fill="#3b82f6" radius={[0, 4, 4, 0]} />
+                  <Bar dataKey="revenue" fill={chartTheme.colors[0]} radius={[0, 4, 4, 0]} />
                 </BarChart>
               </ResponsiveContainer>
             </div>
@@ -66,17 +68,17 @@ const ProductAnalytics = () => {
               <div className="h-80">
                 <ResponsiveContainer width="100%" height="100%">
                   <BarChart data={products.top10} margin={{ top: 5, right: 30, left: 20, bottom: 25 }}>
-                    <CartesianGrid strokeDasharray="3 3" vertical={false} />
+                    <CartesianGrid strokeDasharray="3 3" vertical={false} stroke={chartTheme.grid} />
                     <XAxis 
                       dataKey="product_id" 
                       tickFormatter={(val) => val.substring(0, 5) + '...'} 
-                      tick={{ fontSize: 12 }} 
+                      tick={{ fontSize: 12, fill: chartTheme.axis }} 
                       angle={-45} 
                       textAnchor="end" 
                     />
-                    <YAxis tickFormatter={(value) => `R$ ${(value/1000).toFixed(0)}k`} />
+                    <YAxis tick={{ fill: chartTheme.axis }} tickFormatter={(value) => `R$ ${(value/1000).toFixed(0)}k`} />
                     <Tooltip content={<CustomTooltip />} />
-                    <Bar dataKey="revenue" fill="#10b981" radius={[4, 4, 0, 0]} />
+                    <Bar dataKey="revenue" fill={chartTheme.colors[1]} radius={[4, 4, 0, 0]} />
                   </BarChart>
                 </ResponsiveContainer>
               </div>
@@ -96,16 +98,16 @@ const ProductAnalytics = () => {
               <div className="h-80">
                 <ResponsiveContainer width="100%" height="100%">
                   <BarChart data={categories.bottom10} margin={{ top: 5, right: 30, left: 20, bottom: 45 }}>
-                    <CartesianGrid strokeDasharray="3 3" vertical={false} />
+                    <CartesianGrid strokeDasharray="3 3" vertical={false} stroke={chartTheme.grid} />
                     <XAxis 
                       dataKey="category" 
-                      tick={{ fontSize: 12 }} 
+                      tick={{ fontSize: 12, fill: chartTheme.axis }} 
                       angle={-45} 
                       textAnchor="end" 
                     />
-                    <YAxis tickFormatter={(value) => `R$ ${value}`} />
+                    <YAxis tick={{ fill: chartTheme.axis }} tickFormatter={(value) => `R$ ${value}`} />
                     <Tooltip content={<CustomTooltip />} />
-                    <Bar dataKey="revenue" fill="#ef4444" radius={[4, 4, 0, 0]} />
+                    <Bar dataKey="revenue" fill={chartTheme.colors[3]} radius={[4, 4, 0, 0]} />
                   </BarChart>
                 </ResponsiveContainer>
               </div>

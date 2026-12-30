@@ -8,7 +8,7 @@ export default function MainLayout() {
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false)
 
   return (
-    <div className="min-h-screen bg-dark-50">
+    <div className="theme-shell">
       {/* Mobile sidebar backdrop */}
       {sidebarOpen && (
         <div

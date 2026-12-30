@@ -1,15 +1,18 @@
 export default function Badge({ children, variant = 'default', className = '' }) {
-  const variants = {
-    primary: 'bg-primary-50 text-primary-700 ring-primary-600/20',
-    success: 'bg-emerald-50 text-emerald-700 ring-emerald-600/20',
-    warning: 'bg-amber-50 text-amber-700 ring-amber-600/20',
-    danger: 'bg-red-50 text-red-700 ring-red-600/10',
-    info: 'bg-blue-50 text-blue-700 ring-blue-700/10',
-    default: 'bg-gray-50 text-gray-600 ring-gray-500/10',
-  };
+  const styles = {
+    primary: { background: 'var(--accent-soft)', color: 'var(--accent-primary)', borderColor: 'var(--border-strong)' },
+    success: { background: 'rgba(16,185,129,0.14)', color: 'var(--success)', borderColor: 'rgba(16,185,129,0.3)' },
+    warning: { background: 'rgba(245,158,11,0.14)', color: 'var(--warning)', borderColor: 'rgba(245,158,11,0.3)' },
+    danger: { background: 'rgba(239,68,68,0.14)', color: 'var(--danger)', borderColor: 'rgba(239,68,68,0.3)' },
+    info: { background: 'var(--accent-soft)', color: 'var(--accent-secondary)', borderColor: 'var(--border-color)' },
+    default: { background: 'var(--accent-soft)', color: 'var(--text-secondary)', borderColor: 'var(--border-color)' },
+  }
 
   return (
-    <span className={`inline-flex items-center px-2 py-1 text-xs font-medium rounded-md ring-1 ring-inset ${variants[variant]} ${className}`}>
+    <span
+      className={`inline-flex items-center px-2 py-0.5 text-xs font-medium rounded-md border ${className}`}
+      style={styles[variant] || styles.default}
+    >
       {children}
     </span>
   )

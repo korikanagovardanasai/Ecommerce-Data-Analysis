@@ -5,14 +5,15 @@ import {
 } from 'recharts';
 import { segmentsAPI } from '../services/api.js';
 import { useApi } from '../hooks/useApi.js';
+import { useChartTheme } from '../themes/ThemeContext.jsx';
 import { formatCurrency, formatNumber } from '../utils/formatters.js';
 import {
   PageHeader, StatCard, ChartCard, LoadingSkeleton, ErrorState, EmptyState, DataTable
 } from '../components';
 
-const CHART_COLORS = ['#3b82f6', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6'];
-
 const Segmentation = () => {
+  const chartTheme = useChartTheme();
+  const chartColors = chartTheme.colors;
   const [segments, setSegments] = useState([]);
   
   const { execute, loading, error } = useApi(async () => {
@@ -62,10 +63,10 @@ const Segmentation = () => {
             <PieChart>
               <Pie data={segments} dataKey="customer_count" nameKey="label" cx="50%" cy="50%" outerRadius={100} label>
                 {segments.map((entry, index) => (
-                  <Cell key={`cell-${index}`} fill={CHART_COLORS[index % CHART_COLORS.length]} />
+                  <Cell key={`cell-${index}`} fill={chartColors[index % chartColors.length]} />
                 ))}
               </Pie>
-              <Tooltip formatter={(value) => formatNumber(value)} />
+              <Tooltip contentStyle={chartTheme.tooltipStyle} formatter={(value) => formatNumber(value)} />
               <Legend />
             </PieChart>
           </ResponsiveContainer>
@@ -74,11 +75,11 @@ const Segmentation = () => {
         <ChartCard title="Segment Revenue" className="lg:col-span-2">
           <ResponsiveContainer width="100%" height={300}>
             <BarChart data={segments}>
-              <CartesianGrid strokeDasharray="3 3" vertical={false} />
-              <XAxis dataKey="label" />
-              <YAxis tickFormatter={(val) => `R$ ${val}`} />
-              <Tooltip formatter={(value) => formatCurrency(value)} />
-              <Bar dataKey="avg_monetary" fill="#10b981" radius={[4, 4, 0, 0]} name="Avg Monetary Value" />
+              <CartesianGrid strokeDasharray="3 3" vertical={false} stroke={chartTheme.grid} />
+              <XAxis dataKey="label" tick={{ fill: chartTheme.axis }} />
+              <YAxis tick={{ fill: chartTheme.axis }} tickFormatter={(val) => `R$ ${val}`} />
+              <Tooltip contentStyle={chartTheme.tooltipStyle} formatter={(value) => formatCurrency(value)} />
+              <Bar dataKey="avg_monetary" fill={chartColors[1]} radius={[4, 4, 0, 0]} name="Avg Monetary Value" />
             </BarChart>
           </ResponsiveContainer>
         </ChartCard>
@@ -86,13 +87,13 @@ const Segmentation = () => {
         <ChartCard title="RFM Comparison" className="lg:col-span-3">
           <ResponsiveContainer width="100%" height={400}>
             <BarChart data={segments}>
-              <CartesianGrid strokeDasharray="3 3" vertical={false} />
-              <XAxis dataKey="label" />
-              <YAxis />
-              <Tooltip />
+              <CartesianGrid strokeDasharray="3 3" vertical={false} stroke={chartTheme.grid} />
+              <XAxis dataKey="label" tick={{ fill: chartTheme.axis }} />
+              <YAxis tick={{ fill: chartTheme.axis }} />
+              <Tooltip contentStyle={chartTheme.tooltipStyle} />
               <Legend />
-              <Bar dataKey="avg_recency" fill="#3b82f6" name="Avg Recency" />
-              <Bar dataKey="avg_frequency" fill="#f59e0b" name="Avg Frequency" />
+              <Bar dataKey="avg_recency" fill={chartColors[0]} name="Avg Recency" />
+              <Bar dataKey="avg_frequency" fill={chartColors[2]} name="Avg Frequency" />
             </BarChart>
           </ResponsiveContainer>
         </ChartCard>

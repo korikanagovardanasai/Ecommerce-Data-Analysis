@@ -2,12 +2,14 @@ import React, { useState, useEffect } from 'react';
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
 import { mlAPI } from '../services/api.js';
 import { useApi } from '../hooks/useApi.js';
+import { useChartTheme } from '../themes/ThemeContext.jsx';
 import { formatPercent } from '../utils/formatters.js';
 import { 
   PageHeader, ChartCard, LoadingSkeleton, ErrorState, EmptyState 
 } from '../components';
 
 const MLInsights = () => {
+  const chartTheme = useChartTheme();
   const [models, setModels] = useState(null);
   
   const { execute, loading, error } = useApi(async () => {
@@ -167,11 +169,11 @@ const MLInsights = () => {
               {featureImportance && featureImportance.length > 0 ? (
                 <ResponsiveContainer width="100%" height={250}>
                   <BarChart data={featureImportance} layout="vertical">
-                    <CartesianGrid strokeDasharray="3 3" horizontal={false} />
-                    <XAxis type="number" domain={[0, 'dataMax']} />
-                    <YAxis dataKey="name" type="category" width={140} tick={{ fontSize: 12 }} />
-                    <Tooltip />
-                    <Bar dataKey="value" fill="#8b5cf6" radius={[0, 4, 4, 0]} />
+                    <CartesianGrid strokeDasharray="3 3" horizontal={false} stroke={chartTheme.grid} />
+                    <XAxis type="number" domain={[0, 'dataMax']} tick={{ fill: chartTheme.axis }} />
+                    <YAxis dataKey="name" type="category" width={140} tick={{ fontSize: 12, fill: chartTheme.axis }} />
+                    <Tooltip contentStyle={chartTheme.tooltipStyle} />
+                    <Bar dataKey="value" fill={chartTheme.colors[0]} radius={[0, 4, 4, 0]} />
                   </BarChart>
                 </ResponsiveContainer>
               ) : (

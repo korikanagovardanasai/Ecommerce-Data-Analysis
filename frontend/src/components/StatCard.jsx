@@ -1,21 +1,30 @@
 export default function StatCard({ title, value, subtitle, icon, trend, trendDirection = 'up', className = '' }) {
   return (
-    <div className={`bg-white rounded-xl shadow-sm border border-gray-100 p-6 ${className}`}>
-      <div className="flex items-center justify-between">
-        <div>
-          <p className="text-sm font-medium text-gray-500">{title}</p>
-          <p className="text-2xl font-bold text-gray-900 mt-1">{value}</p>
-          {subtitle && <p className="text-sm text-gray-400 mt-1">{subtitle}</p>}
+    <div className={`theme-card-3d p-6 ${className}`}>
+      <div className="flex items-center justify-between gap-3">
+        <div className="min-w-0">
+          <p className="text-sm font-medium truncate" style={{ color: 'var(--text-muted)' }}>{title}</p>
+          <p className="text-2xl font-bold mt-1 truncate" style={{ color: 'var(--text-primary)' }}>{value}</p>
+          {subtitle && <p className="text-xs mt-1" style={{ color: 'var(--text-muted)' }}>{subtitle}</p>}
           {trend && (
-            <div className={`flex items-center mt-2 text-sm font-medium ${
-              trendDirection === 'up' ? 'text-emerald-600' : 'text-red-600'
-            }`}>
+            <div
+              className="flex items-center mt-2 text-sm font-medium"
+              style={{ color: trendDirection === 'up' ? 'var(--success)' : 'var(--danger)' }}
+            >
               {trendDirection === 'up' ? '↑' : '↓'} {trend}
             </div>
           )}
         </div>
         {icon && (
-          <div className="p-3 rounded-xl bg-primary-50 text-primary-600">
+          <div
+            className="p-3 rounded-xl shrink-0"
+            style={{
+              background: 'var(--accent-soft)',
+              color: 'var(--accent-primary)',
+              border: '1px solid var(--border-color)',
+              boxShadow: '0 6px 18px -8px var(--accent-glow)',
+            }}
+          >
             {icon}
           </div>
         )}

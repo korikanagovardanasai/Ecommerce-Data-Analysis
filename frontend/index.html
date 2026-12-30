@@ -1,14 +1,50 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="midnight-galaxy" data-theme-mode="dark" data-anim="normal">
 
 <head>
   <meta charset="UTF-8" />
   <link rel="icon" type="image/png" href="/logo.png" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>DATA ANALYSIS</title>
+  <script>
+    (function () {
+      try {
+        var validThemes = {
+          'midnight-galaxy': 'dark',
+          'neon-cyberpunk': 'dark',
+          'ocean-blue': 'dark',
+          'lava-red': 'dark',
+          'emerald-forest': 'dark',
+          'luxury-black': 'dark',
+          'arctic-frost': 'light',
+          'sunset-glow': 'dark',
+          'royal-sapphire': 'dark',
+          'sakura-pink': 'light',
+          'electric-lime': 'dark',
+          'cosmic-violet': 'dark',
+          'desert-sand': 'light',
+          'tokyo-night': 'dark',
+          'aurora-lights': 'dark',
+          'crystal-glass': 'light',
+          'crimson-elite': 'dark',
+          'tropical-paradise': 'dark',
+          'graphite-pro': 'dark',
+          'golden-prestige': 'dark'
+        };
+        var stored = localStorage.getItem('eda-theme');
+        var id = stored && validThemes[stored] ? stored : 'midnight-galaxy';
+        var anim = localStorage.getItem('eda-animation-intensity');
+        var safeAnim = (anim === 'off' || anim === 'subtle' || anim === 'normal') ? anim : 'normal';
+        var el = document.documentElement;
+        el.dataset.theme = id;
+        el.dataset.themeMode = validThemes[id];
+        el.dataset.anim = safeAnim;
+      } catch (e) {}
+    })();
+  </script>
 </head>
 
-<body class="bg-dark-50 text-dark-900">
+<body>
   <div id="root"></div>
   <script type="module" src="/src/main.jsx"></script>
 </body>

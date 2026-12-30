@@ -1,10 +1,13 @@
 export default function ChartCard({ title, subtitle, children, className = '', action }) {
   return (
-    <div className={`bg-white rounded-xl shadow-sm border border-gray-100 flex flex-col ${className}`}>
-      <div className="flex items-start justify-between px-6 py-5 border-b border-gray-100">
+    <div className={`theme-card-3d flex flex-col ${className}`}>
+      <div
+        className="flex items-start justify-between px-6 py-5"
+        style={{ borderBottom: '1px solid var(--border-color)' }}
+      >
         <div>
-          <h3 className="text-base font-semibold text-gray-900">{title}</h3>
-          {subtitle && <p className="text-sm text-gray-500 mt-1">{subtitle}</p>}
+          <h3 className="text-base font-semibold" style={{ color: 'var(--text-primary)' }}>{title}</h3>
+          {subtitle && <p className="text-sm mt-1" style={{ color: 'var(--text-muted)' }}>{subtitle}</p>}
         </div>
         {action && <div className="ml-4">{action}</div>}
       </div>

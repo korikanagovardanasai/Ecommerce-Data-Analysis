@@ -2,9 +2,11 @@ import React, { useEffect, useMemo } from 'react';
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
 import { analyticsAPI } from '../services/api';
 import useApi from '../hooks/useApi';
+import { useChartTheme } from '../themes/ThemeContext';
 import { formatNumber } from '../utils/formatters';
 
 const DeliveryAnalytics = () => {
+  const chartTheme = useChartTheme();
   const { data: rawData, loading, error } = useApi(analyticsAPI.getDelivery);
 
   // Backend returns a flat array: [{ state, order_count }, ...]
@@ -48,11 +50,11 @@ const DeliveryAnalytics = () => {
             <div className="h-[600px]">
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={deliveryData} layout="vertical" margin={{ top: 5, right: 30, left: 40, bottom: 5 }}>
-                  <CartesianGrid strokeDasharray="3 3" horizontal={false} />
-                  <XAxis type="number" />
-                  <YAxis dataKey="state" type="category" />
-                  <Tooltip formatter={(value) => [formatNumber(value), 'Orders']} />
-                  <Bar dataKey="order_count" fill="#8b5cf6" radius={[0, 4, 4, 0]} />
+                  <CartesianGrid strokeDasharray="3 3" horizontal={false} stroke={chartTheme.grid} />
+                  <XAxis type="number" tick={{ fill: chartTheme.axis }} />
+                  <YAxis dataKey="state" type="category" tick={{ fill: chartTheme.axis }} />
+                  <Tooltip contentStyle={chartTheme.tooltipStyle} formatter={(value) => [formatNumber(value), 'Orders']} />
+                  <Bar dataKey="order_count" fill={chartTheme.colors[0]} radius={[0, 4, 4, 0]} />
                 </BarChart>
               </ResponsiveContainer>
             </div>

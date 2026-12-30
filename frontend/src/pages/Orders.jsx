@@ -2,9 +2,11 @@ import React, { useEffect } from 'react';
 import { AreaChart, Area, PieChart, Pie, Cell, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Legend } from 'recharts';
 import { analyticsAPI } from '../services/api';
 import useApi from '../hooks/useApi';
+import { useChartTheme } from '../themes/ThemeContext';
 import { formatNumber } from '../utils/formatters';
 
 const Orders = () => {
+  const chartTheme = useChartTheme();
   const { data, loading, error } = useApi(analyticsAPI.getOrders);
 
   const formatPeriod = (val) => {
@@ -66,22 +68,23 @@ const Orders = () => {
                   <AreaChart data={data.timeline || []} margin={{ top: 10, right: 30, left: 0, bottom: 0 }}>
                     <defs>
                       <linearGradient id="colorOrders" x1="0" y1="0" x2="0" y2="1">
-                        <stop offset="5%" stopColor="#3b82f6" stopOpacity={0.8}/>
-                        <stop offset="95%" stopColor="#3b82f6" stopOpacity={0}/>
+                        <stop offset="5%" stopColor={chartTheme.colors[0]} stopOpacity={0.55}/>
+                        <stop offset="95%" stopColor={chartTheme.colors[0]} stopOpacity={0}/>
                       </linearGradient>
                     </defs>
-                    <CartesianGrid strokeDasharray="3 3" vertical={false} />
+                    <CartesianGrid strokeDasharray="3 3" vertical={false} stroke={chartTheme.grid} />
                     <XAxis 
                       dataKey="date" 
-                      tick={{ fontSize: 12 }} 
+                      tick={{ fontSize: 12, fill: chartTheme.axis }} 
                       tickFormatter={formatPeriod} 
                     />
-                    <YAxis />
+                    <YAxis tick={{ fill: chartTheme.axis }} />
                     <Tooltip 
+                      contentStyle={chartTheme.tooltipStyle}
                       labelFormatter={formatPeriod}
                       formatter={(value) => [formatNumber(value), 'Orders']}
                     />
-                    <Area type="monotone" dataKey="count" stroke="#3b82f6" fillOpacity={1} fill="url(#colorOrders)" />
+                    <Area type="monotone" dataKey="count" stroke={chartTheme.colors[0]} strokeWidth={2} fillOpacity={1} fill="url(#colorOrders)" />
                   </AreaChart>
                 </ResponsiveContainer>
               </div>
@@ -105,10 +108,10 @@ const Orders = () => {
                       nameKey="status"
                     >
                       {(data.status_distribution || []).map((entry, index) => (
-                        <Cell key={`cell-${index}`} fill={statusColors[entry.status] || '#94a3b8'} />
+                        <Cell key={`cell-${index}`} fill={chartTheme.colors[index % chartTheme.colors.length]} />
                       ))}
                     </Pie>
-                    <Tooltip formatter={(value) => formatNumber(value)} />
+                    <Tooltip contentStyle={chartTheme.tooltipStyle} formatter={(value) => formatNumber(value)} />
                     <Legend />
                   </PieChart>
                 </ResponsiveContainer>
