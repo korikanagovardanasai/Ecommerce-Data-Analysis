@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 220" width="320" height="220" role="img" aria-label="General Product representative illustration">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#12182b"/>
+      <stop offset="100%" stop-color="#1e2947"/>
+    </linearGradient>
+    <linearGradient id="acc" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#7c5cff"/>
+      <stop offset="100%" stop-color="#38bdf8"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="50%" cy="42%" r="48%">
+      <stop offset="0%" stop-color="#7c5cff" stop-opacity="0.34"/>
+      <stop offset="100%" stop-color="#7c5cff" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="320" height="220" fill="url(#bg)"/>
+  <circle cx="160" cy="102" r="95" fill="url(#glow)"/>
+  <circle cx="48" cy="36" r="24" fill="#38bdf8" opacity="0.1"/>
+  <circle cx="276" cy="184" r="34" fill="#7c5cff" opacity="0.1"/>
+  <polygon points="160,54 218,84 218,138 160,166 102,138 102,84" fill="rgba(255,255,255,0.1)" stroke="url(#acc)" stroke-width="3.2" stroke-linejoin="round"/>
+        <polyline points="102,84 160,114 218,84" fill="none" stroke="url(#acc)" stroke-width="2.8" stroke-linejoin="round"/>
+        <line x1="160" y1="114" x2="160" y2="166" stroke="url(#acc)" stroke-width="2.8"/>
+        <line x1="131" y1="69" x2="189" y2="99" stroke="rgba(255,255,255,0.45)" stroke-width="2.5"/>
+  <text x="160" y="196" text-anchor="middle" fill="#e5edf9" fill-opacity="0.88" font-family="Inter, system-ui, -apple-system, sans-serif" font-size="13" font-weight="600" letter-spacing="0.4">General Product</text>
+</svg>

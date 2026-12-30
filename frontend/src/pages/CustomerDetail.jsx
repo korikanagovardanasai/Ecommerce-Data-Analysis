@@ -7,8 +7,9 @@ import { useApi } from '../hooks/useApi.js';
 import { useChartTheme } from '../themes/ThemeContext.jsx';
 import { formatCurrency, formatNumber } from '../utils/formatters.js';
 import { 
-  PageHeader, ChartCard, LoadingSkeleton, ErrorState, Badge, DataTable 
+  PageHeader, ChartCard, LoadingSkeleton, ErrorState, Badge, DataTable, ProductImage 
 } from '../components';
+import { formatCategoryLabel } from '../utils/productImages.js';
 
 const CustomerDetail = () => {
   const chartTheme = useChartTheme();
@@ -192,16 +193,38 @@ const CustomerDetail = () => {
 
       {recommendations && recommendations.length > 0 && (
         <div>
-          <h3 className="text-lg font-semibold mb-4">Product Recommendations</h3>
+          <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
+            <h3 className="text-lg font-semibold" style={{ color: 'var(--text-primary)' }}>Product Recommendations</h3>
+            <span className="text-xs" style={{ color: 'var(--text-muted)' }}>Category images are representative illustrations</span>
+          </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             {recommendations.map((rec, i) => (
-              <div key={i} className="bg-white p-4 rounded shadow-sm border border-gray-100">
-                <div className="text-xs text-gray-500 mb-1 truncate">{rec.product_id}</div>
-                <div className="font-medium mb-2">{rec.category || 'Product'}</div>
-                <div className="w-full bg-gray-200 rounded-full h-1.5 mb-2">
-                  <div className="bg-blue-600 h-1.5 rounded-full" style={{ width: `${Math.min((rec.score ?? 0) * 100, 100)}%` }}></div>
+              <div
+                key={rec.product_id || i}
+                onClick={() => rec.product_id && navigate(`/products/${rec.product_id}`)}
+                className="theme-card-3d group p-3 flex flex-col gap-2.5 cursor-pointer"
+              >
+                <ProductImage
+                  category={rec.category_raw || rec.category}
+                  className="w-full aspect-[16/10]"
+                  showLabel
+                />
+                <div className="px-1">
+                  <div className="text-xs font-mono truncate mb-1" style={{ color: 'var(--text-muted)' }} title={rec.product_id}>{rec.product_id}</div>
+                  <div className="font-semibold text-sm mb-2" style={{ color: 'var(--text-primary)' }}>{formatCategoryLabel(rec.category)}</div>
+                  <div className="w-full rounded-full h-1.5 mb-2" style={{ background: 'var(--skeleton-base)' }}>
+                    <div
+                      className="h-1.5 rounded-full"
+                      style={{
+                        width: `${Math.min((rec.score ?? 0) * 100, 100)}%`,
+                        background: 'linear-gradient(90deg, var(--accent-primary), var(--accent-secondary))',
+                      }}
+                    />
+                  </div>
+                  <div className="text-xs line-clamp-2" style={{ color: 'var(--text-muted)' }}>
+                    {rec.reason || 'Recommended based on past purchases'}
+                  </div>
                 </div>
-                <div className="text-xs text-gray-400 mt-2 line-clamp-2">{rec.reason || 'Recommended based on past purchases'}</div>
               </div>
             ))}
           </div>

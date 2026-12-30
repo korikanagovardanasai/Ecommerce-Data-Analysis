@@ -195,11 +195,69 @@ def _reset_agent_cache() -> None:
         _blocked_component = None
 
 
+def _redact_secret(text: str, secret: Optional[str]) -> str:
+    if secret and secret in text:
+        return text.replace(secret, "[REDACTED]")
+    return text
+
+
+def _map_gemini_http_error(status_code: int, detail: str, model: str, api_key: Optional[str] = None) -> HTTPException:
+    """Translate Gemini API HTTP errors into clear, safe messages without leaking secrets."""
+    safe_detail = _redact_secret(detail, api_key)[:300]
+    if status_code == 404:
+        return HTTPException(
+            status_code=502,
+            detail=(
+                f"Gemini model '{model}' is unavailable or deprecated (404). "
+                "Update GEMINI_MODEL to a supported model such as 'gemini-3.5-flash-lite'."
+            ),
+        )
+    if status_code in (401, 403):
+        return HTTPException(
+            status_code=503,
+            detail=(
+                f"Gemini API authentication or permission error ({status_code}). "
+                "Verify the server API key configuration and permissions."
+            ),
+        )
+    if status_code == 429:
+        return HTTPException(
+            status_code=429,
+            detail="Gemini API rate limit or quota exceeded (429). Please wait and try again.",
+        )
+    if status_code in (500, 502, 503, 504):
+        return HTTPException(
+            status_code=502,
+            detail=f"Gemini provider error ({status_code}). The AI service is temporarily unavailable.",
+        )
+    return HTTPException(status_code=502, detail=f"Gemini API error ({status_code}): {safe_detail}")
+
+
+def _map_agent_exception(exc: Exception, model: str, api_key: Optional[str] = None) -> HTTPException:
+    """Classify exceptions raised by the LangChain/LangGraph Gemini agent."""
+    raw_msg = _redact_secret(str(exc), api_key)
+    lower = raw_msg.lower()
+    if "404" in lower or "not found" in lower or "no longer available" in lower:
+        return _map_gemini_http_error(404, raw_msg, model, api_key)
+    if "401" in lower or "403" in lower or "permission_denied" in lower or "unauthenticated" in lower or "api key not valid" in lower:
+        status = 401 if ("401" in lower or "unauthenticated" in lower or "api key not valid" in lower) else 403
+        return _map_gemini_http_error(status, raw_msg, model, api_key)
+    if "429" in lower or "resource_exhausted" in lower or "quota" in lower or "rate limit" in lower:
+        return _map_gemini_http_error(429, raw_msg, model, api_key)
+    if "timeout" in lower or "deadline" in lower:
+        return HTTPException(status_code=504, detail="AI agent request timed out.")
+    if "503" in lower or "500" in lower or "unavailable" in lower or "internal" in lower:
+        status = 503 if ("503" in lower or "unavailable" in lower) else 500
+        return _map_gemini_http_error(status, raw_msg, model, api_key)
+    return HTTPException(status_code=500, detail=f"AI agent error: {raw_msg[:300]}")
+
+
 def get_ai_agent():
     """Return a cached LangChain/LangGraph ReAct agent instance."""
     global _cached_agent, _cached_agent_config
     settings = get_settings()
     api_key = settings.GENAI_API_KEY
+    model = settings.active_gemini_model
     if not api_key:
         raise HTTPException(status_code=503, detail="GENAI_API_KEY is not configured in backend/.env")
 
@@ -209,7 +267,7 @@ def get_ai_agent():
             detail=_import_error_detail or "AI agent dependencies could not be loaded.",
         )
 
-    config_key = (api_key, settings.GENAI_MODEL)
+    config_key = (api_key, model)
     with _agent_lock:
         if _cached_agent is not None and _cached_agent_config == config_key:
             return _cached_agent
@@ -219,7 +277,7 @@ def get_ai_agent():
         from app.services.ai_tools import build_agent_tools
 
         llm = ChatGoogleGenerativeAI(
-            model=settings.GENAI_MODEL,
+            model=model,
             google_api_key=api_key,
             temperature=0,
             timeout=AGENT_TIMEOUT_SECONDS,
@@ -259,10 +317,6 @@ def _invoke_gemini_rest(message: str, history: Optional[List[Dict[str, Any]]], a
             }
             resp = client.post(url, headers=headers, json=payload)
 
-            if resp.status_code == 429:
-                raise HTTPException(status_code=429, detail="Gemini API quota exceeded. Please try again later.")
-            if resp.status_code in (401, 403):
-                raise HTTPException(status_code=503, detail="Gemini API key is invalid or unauthorized.")
             if resp.status_code >= 400:
                 detail = resp.text[:300]
                 try:
@@ -270,7 +324,8 @@ def _invoke_gemini_rest(message: str, history: Optional[List[Dict[str, Any]]], a
                     detail = err_json.get("error", {}).get("message", detail)
                 except ValueError:
                     pass
-                raise HTTPException(status_code=502, detail=f"Gemini API error ({resp.status_code}): {detail}")
+                logger.warning("Gemini API error (%s) for model '%s'", resp.status_code, model)
+                raise _map_gemini_http_error(resp.status_code, detail, model, api_key)
 
             data = resp.json()
             candidates = data.get("candidates") or []
@@ -300,14 +355,13 @@ def _invoke_gemini_rest(message: str, history: Optional[List[Dict[str, Any]]], a
                     except Exception as tool_exc:
                         logger.exception("AI tool '%s' failed", fn_name)
                         tool_output = f"Error running tool {fn_name}: {tool_exc}"
-                response_parts.append(
-                    {
-                        "functionResponse": {
-                            "name": fn_name,
-                            "response": {"result": tool_output},
-                        }
-                    }
-                )
+                fn_resp: Dict[str, Any] = {
+                    "name": fn_name,
+                    "response": {"result": tool_output},
+                }
+                if "id" in fc:
+                    fn_resp["id"] = fc["id"]
+                response_parts.append({"functionResponse": fn_resp})
             contents.append({"role": "user", "parts": response_parts})
 
     return "I ran out of steps while querying the store data. Please try a simpler question."
@@ -341,7 +395,7 @@ def agent_status():
         "error_kind": _import_error_kind,
         "blocked_component": _blocked_component,
         "reason": reason,
-        "model": settings.GENAI_MODEL,
+        "model": settings.active_gemini_model,
     }
 
 
@@ -349,6 +403,7 @@ def agent_status():
 def chat_with_agent(request: ChatRequest):
     settings = get_settings()
     api_key = settings.GENAI_API_KEY
+    model = settings.active_gemini_model
     if not api_key:
         raise HTTPException(status_code=503, detail="GENAI_API_KEY is not configured in backend/.env")
 
@@ -395,19 +450,14 @@ def chat_with_agent(request: ChatRequest):
         except HTTPException:
             raise
         except Exception as e:
-            logger.exception("AI agent error")
-            error_msg = str(e)
-            if "429" in error_msg or "RESOURCE_EXHAUSTED" in error_msg:
-                raise HTTPException(status_code=429, detail="API Quota Exceeded")
-            if "timeout" in error_msg.lower() or "deadline" in error_msg.lower():
-                raise HTTPException(status_code=504, detail="AI agent request timed out.")
-            raise HTTPException(status_code=500, detail=error_msg)
+            logger.warning("AI agent error (%s) for model '%s'", type(e).__name__, model)
+            raise _map_agent_exception(e, model, api_key)
 
     # Fallback path: when Windows Application Control blocks grpcio/cygrpc,
     # use the official Gemini HTTPS REST API via httpx with the same read-only tools.
     if _import_error_kind == "policy_blocked":
         try:
-            output = _invoke_gemini_rest(clean_message, request.history, api_key, settings.GENAI_MODEL)
+            output = _invoke_gemini_rest(clean_message, request.history, api_key, model)
             return {
                 "response": output,
                 "success": True,

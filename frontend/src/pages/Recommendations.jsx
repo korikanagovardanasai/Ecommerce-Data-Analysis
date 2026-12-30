@@ -1,10 +1,12 @@
 import React, { useState } from 'react';
-import { Search } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { Search, Info } from 'lucide-react';
 import { customersAPI } from '../services/api.js';
 import { 
-  PageHeader, LoadingSkeleton, ErrorState, EmptyState, Badge 
+  PageHeader, LoadingSkeleton, ErrorState, EmptyState, Badge, ProductImage 
 } from '../components';
 import { formatNumber } from '../utils/formatters.js';
+import { formatCategoryLabel } from '../utils/productImages.js';
 
 const Recommendations = () => {
   const [customerId, setCustomerId] = useState('');
@@ -128,32 +130,63 @@ const Recommendations = () => {
             </div>
           </div>
           
-          <h3 className="text-xl font-bold mt-8 mb-4 border-b pb-2">Top {topN} Suggested Products</h3>
+          <div className="flex flex-wrap items-center justify-between gap-2 mt-8 mb-4 pb-2" style={{ borderBottom: '1px solid var(--border-color)' }}>
+            <h3 className="text-xl font-bold" style={{ color: 'var(--text-primary)' }}>Top {topN} Suggested Products</h3>
+            <span className="text-xs flex items-center gap-1" style={{ color: 'var(--text-muted)' }}>
+              <Info className="w-3.5 h-3.5 shrink-0" />
+              Representative category illustrations (not verified SKU photos)
+            </span>
+          </div>
           
           {data.recommendations.length > 0 ? (
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-4">
               {data.recommendations.map((rec, idx) => (
-                <div key={idx} className="bg-white p-4 rounded shadow hover:shadow-md transition-shadow border border-gray-100 relative overflow-hidden">
-                  <div className="absolute top-0 right-0 bg-blue-600 text-white w-8 h-8 flex items-center justify-center font-bold text-sm rounded-bl-lg">
-                    {idx + 1}
+                <Link
+                  key={rec.product_id || idx}
+                  to={rec.product_id ? `/products/${rec.product_id}` : '#'}
+                  className="theme-card-3d group p-3 relative overflow-hidden flex flex-col gap-2.5"
+                >
+                  <div
+                    className="absolute top-3 right-3 z-10 w-7 h-7 flex items-center justify-center font-bold text-xs rounded-full shadow-md"
+                    style={{
+                      background: 'linear-gradient(135deg, var(--accent-primary), var(--accent-secondary))',
+                      color: 'var(--text-on-accent)',
+                    }}
+                  >
+                    #{idx + 1}
                   </div>
-                  <div className="text-xs text-gray-500 mb-1 truncate pr-8" title={rec.product_id}>{rec.product_id}</div>
-                  <div className="mb-3 mt-2">
-                    <Badge>{rec.category || 'Product'}</Badge>
-                  </div>
-                  <div className="mb-2">
-                    <div className="flex justify-between text-xs mb-1">
-                      <span className="text-gray-600">Match Score</span>
-                      <span className="font-medium">{((rec.score ?? 0) * 100).toFixed(0)}%</span>
+                  <ProductImage
+                    category={rec.category_raw || rec.category}
+                    className="w-full aspect-[16/11]"
+                    showLabel
+                  />
+                  <div className="px-1 flex-1 flex flex-col justify-between gap-2">
+                    <div>
+                      <div className="text-[11px] font-mono mb-1.5 truncate" style={{ color: 'var(--text-muted)' }} title={rec.product_id}>
+                        {rec.product_id}
+                      </div>
+                      <Badge variant="primary">{formatCategoryLabel(rec.category)}</Badge>
                     </div>
-                    <div className="w-full bg-gray-200 rounded-full h-1.5">
-                      <div className="bg-green-500 h-1.5 rounded-full" style={{ width: `${Math.min((rec.score ?? 0) * 100, 100)}%` }}></div>
+                    <div>
+                      <div className="flex justify-between text-xs mb-1">
+                        <span style={{ color: 'var(--text-muted)' }}>Match Score</span>
+                        <span className="font-semibold" style={{ color: 'var(--text-primary)' }}>{((rec.score ?? 0) * 100).toFixed(0)}%</span>
+                      </div>
+                      <div className="w-full rounded-full h-1.5" style={{ background: 'var(--skeleton-base)' }}>
+                        <div
+                          className="h-1.5 rounded-full"
+                          style={{
+                            width: `${Math.min((rec.score ?? 0) * 100, 100)}%`,
+                            background: 'linear-gradient(90deg, var(--accent-primary), var(--accent-secondary))',
+                          }}
+                        />
+                      </div>
+                      <div className="text-xs mt-2 pt-2 line-clamp-2" style={{ color: 'var(--text-muted)', borderTop: '1px solid var(--border-color)' }}>
+                        {rec.reason || 'Recommended based on similar customers'}
+                      </div>
                     </div>
                   </div>
-                  <div className="text-xs text-gray-500 mt-3 pt-3 border-t border-gray-50">
-                    {rec.reason || 'Recommended based on similar customers'}
-                  </div>
-                </div>
+                </Link>
               ))}
             </div>
           ) : (

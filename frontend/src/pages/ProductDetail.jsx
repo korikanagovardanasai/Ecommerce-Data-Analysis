@@ -1,22 +1,23 @@
-import React, { useEffect } from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
-import { productsAPI } from '../services/api';
-import useApi from '../hooks/useApi';
-import { formatCurrency, formatNumber } from '../utils/formatters';
+import React, { useEffect } from 'react'
+import { useParams, useNavigate } from 'react-router-dom'
+import { ArrowLeft, Info } from 'lucide-react'
+import { productsAPI } from '../services/api'
+import useApi from '../hooks/useApi'
+import { formatCurrency, formatNumber } from '../utils/formatters'
+import { formatCategoryLabel } from '../utils/productImages'
+import { ProductImage, Badge, LoadingSkeleton, ErrorState } from '../components'
 
 const ProductDetail = () => {
-  const { productId } = useParams();
-  const navigate = useNavigate();
-  const { data: rawProduct, loading, error, execute } = useApi(productsAPI.getById, null, false);
+  const { productId } = useParams()
+  const navigate = useNavigate()
+  const { data: rawProduct, loading, error, execute } = useApi(productsAPI.getById, null, false)
 
   useEffect(() => {
     if (productId) {
-      execute(productId);
+      execute(productId).catch(() => {})
     }
-  }, [productId]);
+  }, [productId, execute])
 
-  // Backend returns { product: {...}, popularity: {...}, category_english }
-  // Merge into a flat structure for display
   const product = rawProduct ? {
     ...(rawProduct.product || rawProduct),
     stats: rawProduct.popularity ? {
@@ -31,90 +32,129 @@ const ProductDetail = () => {
       rank: rawProduct.popularity.popularity_rank ?? null,
     } : null,
     category_english: rawProduct.category_english,
-  } : null;
+  } : null
 
   if (loading) {
-    return <div className="container mx-auto px-4 py-8 text-center text-gray-600">Loading product details...</div>;
+    return <div className="p-6"><LoadingSkeleton variant="card" count={2} /></div>
   }
 
   if (error || !product) {
     return (
-      <div className="container mx-auto px-4 py-8">
-        <button onClick={() => navigate(-1)} className="mb-4 text-blue-600 hover:underline">&larr; Back</button>
-        <div className="bg-red-50 border border-red-200 text-red-700 p-4 rounded-lg">
-          Error: Product not found or failed to load.
-        </div>
+      <div className="container mx-auto px-4 py-6 space-y-4">
+        <button
+          onClick={() => navigate(-1)}
+          className="inline-flex items-center gap-1.5 text-sm font-medium"
+          style={{ color: 'var(--accent-primary)' }}
+        >
+          <ArrowLeft className="w-4 h-4" />
+          Back
+        </button>
+        <ErrorState message="Product not found or failed to load." onRetry={() => execute(productId)} />
       </div>
-    );
+    )
   }
 
+  const displayCategory = product.category_english || product.product_category_name
+
   return (
-    <div className="container mx-auto px-4 py-8">
-      <button onClick={() => navigate(-1)} className="mb-4 text-blue-600 hover:underline">&larr; Back</button>
-      
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-        <div className="bg-white rounded-lg shadow p-6">
-          <h2 className="text-xl font-bold text-gray-800 mb-4">Product Info</h2>
-          <div className="space-y-3">
+    <div className="container mx-auto px-2 sm:px-4 py-4 space-y-6">
+      <button
+        onClick={() => navigate(-1)}
+        className="inline-flex items-center gap-1.5 text-sm font-medium transition-opacity hover:opacity-80"
+        style={{ color: 'var(--accent-primary)' }}
+      >
+        <ArrowLeft className="w-4 h-4" />
+        Back to Products
+      </button>
+
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        {/* Representative Category Image Card */}
+        <div className="theme-card-3d p-4 flex flex-col gap-3">
+          <ProductImage
+            category={displayCategory}
+            className="w-full aspect-[4/3]"
+            showLabel
+            labelText="Representative category image"
+          />
+          <p className="text-xs flex items-start gap-1.5 px-1" style={{ color: 'var(--text-muted)' }}>
+            <Info className="w-3.5 h-3.5 shrink-0 mt-0.5" />
+            <span>
+              Shown as a representative category image for <strong style={{ color: 'var(--text-secondary)' }}>{formatCategoryLabel(displayCategory)}</strong>. The Olist dataset does not include verified product photographs.
+            </span>
+          </p>
+        </div>
+
+        {/* Product Metadata */}
+        <div className="theme-card-3d p-6 space-y-4">
+          <div className="flex items-start justify-between gap-3 pb-3" style={{ borderBottom: '1px solid var(--border-color)' }}>
+            <h2 className="text-xl font-bold" style={{ color: 'var(--text-primary)' }}>Product Info</h2>
+            <Badge variant="primary">{formatCategoryLabel(displayCategory)}</Badge>
+          </div>
+          <div className="space-y-3 text-sm">
             <div>
-              <span className="font-semibold text-gray-600">ID:</span>
-              <span className="ml-2 text-gray-800 break-all">{product.product_id}</span>
+              <span className="font-semibold" style={{ color: 'var(--text-muted)' }}>ID:</span>
+              <span className="ml-2 font-mono break-all" style={{ color: 'var(--text-primary)' }}>{product.product_id}</span>
             </div>
             <div>
-              <span className="font-semibold text-gray-600">Category:</span>
-              <span className="ml-2 text-gray-800">{product.product_category_name || 'N/A'}</span>
+              <span className="font-semibold" style={{ color: 'var(--text-muted)' }}>Category:</span>
+              <span className="ml-2" style={{ color: 'var(--text-primary)' }}>{displayCategory || 'N/A'}</span>
             </div>
             <div>
-              <span className="font-semibold text-gray-600">Weight:</span>
-              <span className="ml-2 text-gray-800">{formatNumber(product.product_weight_g)} g</span>
+              <span className="font-semibold" style={{ color: 'var(--text-muted)' }}>Weight:</span>
+              <span className="ml-2" style={{ color: 'var(--text-primary)' }}>{formatNumber(product.product_weight_g)} g</span>
             </div>
             <div>
-              <span className="font-semibold text-gray-600">Dimensions (LxWxH):</span>
-              <span className="ml-2 text-gray-800">
+              <span className="font-semibold" style={{ color: 'var(--text-muted)' }}>Dimensions (LxWxH):</span>
+              <span className="ml-2" style={{ color: 'var(--text-primary)' }}>
                 {product.product_length_cm || '-'} x {product.product_width_cm || '-'} x {product.product_height_cm || '-'} cm
               </span>
             </div>
             <div>
-              <span className="font-semibold text-gray-600">Photos Qty:</span>
-              <span className="ml-2 text-gray-800">{product.product_photos_qty || 0}</span>
+              <span className="font-semibold" style={{ color: 'var(--text-muted)' }}>Photos Qty (Olist metadata):</span>
+              <span className="ml-2" style={{ color: 'var(--text-primary)' }}>{product.product_photos_qty || 0}</span>
             </div>
           </div>
         </div>
 
-        <div className="bg-white rounded-lg shadow p-6">
-          <h2 className="text-xl font-bold text-gray-800 mb-4">Popularity Stats</h2>
+        {/* Popularity Stats */}
+        <div className="theme-card-3d p-6 space-y-4">
+          <h2 className="text-xl font-bold pb-3" style={{ color: 'var(--text-primary)', borderBottom: '1px solid var(--border-color)' }}>
+            Popularity Stats
+          </h2>
           {product.stats ? (
-            <div className="space-y-3">
-              <div>
-                <span className="font-semibold text-gray-600">Total Orders:</span>
-                <span className="ml-2 text-gray-800">{formatNumber(product.stats.total_orders)}</span>
+            <div className="space-y-3 text-sm">
+              <div className="flex justify-between">
+                <span className="font-semibold" style={{ color: 'var(--text-muted)' }}>Total Orders</span>
+                <span className="font-bold" style={{ color: 'var(--text-primary)' }}>{formatNumber(product.stats.total_orders)}</span>
               </div>
-              <div>
-                <span className="font-semibold text-gray-600">Total Revenue:</span>
-                <span className="ml-2 text-gray-800">{formatCurrency(product.stats.revenue)}</span>
+              <div className="flex justify-between">
+                <span className="font-semibold" style={{ color: 'var(--text-muted)' }}>Total Revenue</span>
+                <span className="font-bold" style={{ color: 'var(--text-primary)' }}>{formatCurrency(product.stats.revenue)}</span>
               </div>
-              <div>
-                <span className="font-semibold text-gray-600">Average Price:</span>
-                <span className="ml-2 text-gray-800">{formatCurrency(product.stats.avg_price)}</span>
+              <div className="flex justify-between">
+                <span className="font-semibold" style={{ color: 'var(--text-muted)' }}>Average Price</span>
+                <span className="font-bold" style={{ color: 'var(--text-primary)' }}>{formatCurrency(product.stats.avg_price)}</span>
               </div>
-              <div>
-                <span className="font-semibold text-gray-600">Average Review:</span>
-                <span className="ml-2 text-yellow-500 font-medium">{product.stats.avg_review?.toFixed(1) || 'N/A'} ★</span>
+              <div className="flex justify-between">
+                <span className="font-semibold" style={{ color: 'var(--text-muted)' }}>Average Review</span>
+                <span className="font-semibold" style={{ color: 'var(--warning)' }}>
+                  {product.stats.avg_review?.toFixed(1) || 'N/A'} ★
+                </span>
               </div>
               {product.stats.rank && (
-                <div>
-                  <span className="font-semibold text-gray-600">Category Rank:</span>
-                  <span className="ml-2 text-gray-800">#{product.stats.rank}</span>
+                <div className="flex justify-between">
+                  <span className="font-semibold" style={{ color: 'var(--text-muted)' }}>Category Rank</span>
+                  <span className="font-bold" style={{ color: 'var(--accent-primary)' }}>#{product.stats.rank}</span>
                 </div>
               )}
             </div>
           ) : (
-            <div className="text-gray-500 italic">Stats not available for this product.</div>
+            <div className="text-sm italic" style={{ color: 'var(--text-muted)' }}>Stats not available for this product.</div>
           )}
         </div>
       </div>
     </div>
-  );
-};
+  )
+}
 
-export default ProductDetail;
+export default ProductDetail

@@ -13,7 +13,8 @@ class Settings(BaseSettings):
     ML_MODELS_PATH: str = "../models"
     DATA_PATH: str = "../data"
     GENAI_API_KEY: Optional[str] = None
-    GENAI_MODEL: str = "gemini-2.5-flash"
+    GEMINI_MODEL: Optional[str] = None
+    GENAI_MODEL: str = "gemini-3.5-flash-lite"
     HOST: str = "0.0.0.0"
     PORT: int = 8000
 
@@ -27,6 +28,12 @@ class Settings(BaseSettings):
         # Render and some PaaS providers supply postgres:// which SQLAlchemy 2.0 rejects
         if self.DATABASE_URL.startswith("postgres://"):
             self.DATABASE_URL = self.DATABASE_URL.replace("postgres://", "postgresql://", 1)
+
+    @property
+    def active_gemini_model(self) -> str:
+        # Prefer GEMINI_MODEL; fall back to legacy GENAI_MODEL for backward compatibility
+        raw = (self.GEMINI_MODEL or self.GENAI_MODEL or "gemini-3.5-flash-lite").strip()
+        return raw[len("models/"):] if raw.startswith("models/") else raw
 
     @property
     def cors_origins_list(self) -> list[str]:

@@ -30,6 +30,7 @@ class CustomerRepository:
             .add_columns(
                 CustomerFeature.total_orders,
                 CustomerFeature.total_spending,
+                CustomerFeature.preferred_product_category,
                 CustomerSegment.segment_label,
             )
             .offset((page - 1) * page_size)
@@ -37,7 +38,7 @@ class CustomerRepository:
             .all()
         )
         items = []
-        for customer, total_orders, total_spending, segment_label in rows:
+        for customer, total_orders, total_spending, preferred_category, segment_label in rows:
             items.append({
                 "customer_id": customer.customer_id,
                 "customer_unique_id": customer.customer_unique_id,
@@ -46,6 +47,7 @@ class CustomerRepository:
                 "customer_state": customer.customer_state,
                 "total_orders": total_orders,
                 "total_spending": round(float(total_spending), 2) if total_spending is not None else None,
+                "preferred_category": preferred_category,
                 "segment": segment_label,
             })
         return items, total

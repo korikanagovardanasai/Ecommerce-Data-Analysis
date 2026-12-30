@@ -126,3 +126,52 @@ class TestAgentDiagnostics:
         s2 = client.get("/api/agent/status")
         assert s2.status_code == 200
         assert s1.json() == s2.json()
+
+    def test_gemini_model_env_precedence_and_normalization(self):
+        from app.config import Settings
+
+        default_s = Settings(_env_file=None)
+        assert default_s.active_gemini_model == "gemini-3.5-flash-lite"
+
+        legacy_s = Settings(_env_file=None, GENAI_MODEL="gemini-3.5-flash")
+        assert legacy_s.active_gemini_model == "gemini-3.5-flash"
+
+        override_s = Settings(
+            _env_file=None,
+            GEMINI_MODEL="models/gemini-3.5-flash-lite",
+            GENAI_MODEL="gemini-2.5-flash",
+        )
+        assert override_s.active_gemini_model == "gemini-3.5-flash-lite"
+
+    def test_gemini_http_error_mapping_and_secret_redaction(self):
+        secret = "FAKE_SECRET_KEY_12345"
+
+        err_404 = agent_router._map_gemini_http_error(404, "models/old not found", "old-model", secret)
+        assert err_404.status_code == 502
+        assert "404" in err_404.detail
+        assert "GEMINI_MODEL" in err_404.detail
+
+        err_401 = agent_router._map_gemini_http_error(401, f"invalid key {secret}", "gemini-3.5-flash-lite", secret)
+        assert err_401.status_code == 503
+        assert secret not in err_401.detail
+
+        err_403 = agent_router._map_gemini_http_error(403, f"denied {secret}", "gemini-3.5-flash-lite", secret)
+        assert err_403.status_code == 503
+        assert secret not in err_403.detail
+
+        err_429 = agent_router._map_gemini_http_error(429, "quota", "gemini-3.5-flash-lite", secret)
+        assert err_429.status_code == 429
+        assert "429" in err_429.detail
+
+        err_500 = agent_router._map_gemini_http_error(500, "internal", "gemini-3.5-flash-lite", secret)
+        assert err_500.status_code == 502
+        assert "500" in err_500.detail
+
+        err_503 = agent_router._map_gemini_http_error(503, "overloaded", "gemini-3.5-flash-lite", secret)
+        assert err_503.status_code == 502
+        assert "503" in err_503.detail
+
+    def test_agent_status_uses_active_gemini_model_default(self):
+        response = client.get("/api/agent/status")
+        assert response.status_code == 200
+        assert response.json()["model"] == "gemini-3.5-flash-lite"

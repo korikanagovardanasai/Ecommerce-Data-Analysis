@@ -3,8 +3,9 @@ import { useNavigate } from 'react-router-dom';
 import { customersAPI } from '../services/api.js';
 import { useApi } from '../hooks/useApi.js';
 import { 
-  PageHeader, SearchBar, DataTable, Badge, LoadingSkeleton, ErrorState 
+  PageHeader, SearchBar, DataTable, Badge, LoadingSkeleton, ErrorState, ProductImage 
 } from '../components';
+import { formatCategoryLabel } from '../utils/productImages.js';
 
 const BRAZIL_STATES = [
   'AC','AL','AM','AP','BA','CE','DF','ES','GO','MA','MG','MS','MT',
@@ -42,15 +43,31 @@ const CustomerIntelligence = () => {
       key: 'customer_id',
       label: 'Customer ID',
       render: (val) => (
-        <span className="text-blue-600 hover:underline cursor-pointer truncate max-w-xs block">
+        <span className="text-blue-600 hover:underline cursor-pointer truncate max-w-xs block font-mono text-xs">
           {val}
         </span>
+      )
+    },
+    {
+      key: 'preferred_category',
+      label: 'Preferred Category',
+      render: (val) => (
+        <div className="flex items-center gap-2.5">
+          <ProductImage
+            category={val}
+            className="w-11 h-8 shrink-0"
+            rounded="rounded-md"
+          />
+          <span className="text-xs truncate max-w-[140px]" style={{ color: 'var(--text-secondary)' }}>
+            {val ? formatCategoryLabel(val) : 'General'}
+          </span>
+        </div>
       )
     },
     { key: 'customer_city', label: 'City' },
     { key: 'customer_state', label: 'State' },
     { key: 'total_orders', label: 'Total Orders', render: (val) => val ?? '-' },
-    { key: 'segment', label: 'Segment', render: (val) => val ? <Badge>{val}</Badge> : '-' }
+    { key: 'segment', label: 'Segment', render: (val) => val ? <Badge variant="primary">{val}</Badge> : '-' }
   ], []);
 
   if (error && !data.customers.length) return <ErrorState message={typeof error === 'string' ? error : error?.message} onRetry={() => execute(params)} />;
